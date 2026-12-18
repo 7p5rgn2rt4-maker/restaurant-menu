@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173326"><title>Restaurant QR Menu</title>
+<style>
+:root{--green:#214b38;--orange:#e58b45;--bg:#f7f6f1;--ink:#20251f;--muted:#73796f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#142d23,#315b43);color:white;text-align:center;padding:30px 16px}
+.logo{font-size:30px;margin-bottom:8px}h1{margin:0;font-size:28px}header p{margin:8px 0 0;color:#e4ebe5}
+main{max-width:850px;margin:auto;padding:18px 15px 100px}.info{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-bottom:16px}
+input{width:100%;padding:14px;border:1px solid #e5e5dc;border-radius:12px;font-size:15px}.tabs{display:flex;gap:8px;overflow:auto;padding:14px 0}
+.tabs button{border:1px solid #e5e5dc;background:white;border-radius:30px;padding:9px 15px;white-space:nowrap;font-weight:bold}.tabs button.active{background:var(--green);color:white}
+.title{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 14px}.title h2{margin:0;font-size:20px}.title span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:white;border:1px solid #e8e8df;border-radius:14px;overflow:hidden}
+.photo{height:120px;background:#efe9dc;display:grid;place-items:center;font-size:52px}.photo img{width:100%;height:100%;object-fit:cover}
+.body{padding:11px}.body h3{font-size:15px;margin:0 0 5px}.desc{font-size:12px;color:var(--muted);min-height:30px;line-height:1.4}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.price{font-weight:bold}.add{background:var(--green);color:white;border:0;border-radius:8px;padding:8px 12px;font-weight:bold}
+.empty{text-align:center;grid-column:1/-1;padding:25px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.cart{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,540px);background:#17221d;color:white;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 28px #0003}
+.cart button{background:var(--orange);border:0;border-radius:9px;padding:11px 13px;font-weight:bold}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:145px}}
+</style></head><body>
+<header><div class="logo" id="logo">🍽️</div><h1 id="restaurantName">YOUR RESTAURANT</h1><p id="tagline">Fresh food • Great taste • Made with love</p></header>
+<main><div class="info"><span id="address">📍 Add restaurant address</span><span id="hours">🕒 Add opening hours</span></div>
+<input id="search" placeholder="Search menu..." aria-label="Search menu"><nav class="tabs" id="tabs"></nav>
+<div class="title"><h2>Our Menu</h2><span id="itemCount"></span></div><section class="grid" id="menu"></section>
+<footer>Thank you for visiting <span id="footerName">our restaurant</span> ❤️</footer></main>
+<div class="cart"><div><strong id="cartCount">0 items</strong><br><small id="cartTotal">Total: ₹0</small></div><button onclick="sendOrder()">Order on WhatsApp</button></div>
+<script>
+// EDIT THIS SECTION FOR EACH RESTAURANT:
+const CONFIG={
+ restaurantName:"YOUR RESTAURANT",
+ tagline:"Fresh food • Great taste • Made with love",
+ address:"Add restaurant address",
+ openingHours:"Add opening hours",
+ whatsappNumber:"91XXXXXXXXXX", // Example: 919876543210; include country code, no + or spaces
+ currency:"₹"
+};
+// Add, remove or edit menu items here. Optional imageUrl can be a public image URL.
+const menuItems=[
+ {name:"Chicken Thali",category:"Meals",price:180,description:"Rice, chicken curry, dal and salad",emoji:"🍛"},
+ {name:"Veg Thali",category:"Meals",price:120,description:"Rice, seasonal vegetables and dal",emoji:"🥗"},
+ {name:"Chicken Fried Rice",category:"Meals",price:150,description:"Wok-fried rice with chicken",emoji:"🍚"},
+ {name:"Chicken Burger",category:"Fast Food",price:120,description:"Crispy chicken, lettuce and sauce",emoji:"🍔"},
+ {name:"Veg Pizza",category:"Fast Food",price:199,description:"Cheese, capsicum and fresh toppings",emoji:"🍕"},
+ {name:"French Fries",category:"Fast Food",price:80,description:"Golden crispy potato fries",emoji:"🍟"},
+ {name:"Cold Coffee",category:"Drinks",price:90,description:"Chilled creamy coffee",emoji:"🥤"},
+ {name:"Fresh Lime Soda",category:"Drinks",price:50,description:"Sweet or salted refreshing soda",emoji:"🍋"}
+];
+let category="All",cart={};
+document.getElementById("restaurantName").textContent=CONFIG.restaurantName;
+document.getElementById("tagline").textContent=CONFIG.tagline;
+document.getElementById("address").textContent="📍 "+CONFIG.address;
+document.getElementById("hours").textContent="🕒 "+CONFIG.openingHours;
+document.getElementById("footerName").textContent=CONFIG.restaurantName;
+const cats=["All",...new Set(menuItems.map(x=>x.category))];
+cats.forEach((c,i)=>{let b=document.createElement("button");b.textContent=c==="All"?"All Menu":c;if(!i)b.classList.add("active");b.onclick=()=>{category=c;document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()};document.getElementById("tabs").appendChild(b)});
+function render(){let q=document.getElementById("search").value.toLowerCase();let items=menuItems.filter(x=>(category==="All"||x.category===category)&&x.name.toLowerCase().includes(q));document.getElementById("itemCount").textContent=items.length+" items";document.getElementById("menu").innerHTML=items.length?items.map(x=>`<article class="card"><div class="photo">${x.imageUrl?`<img src="${x.imageUrl}" alt="${x.name}">`:(x.emoji||"🍽️")}</div><div class="body"><h3>${x.name}</h3><div class="desc">${x.description||""}</div><div class="foot"><span class="price">${CONFIG.currency}${x.price}</span><button class="add" onclick="add('${x.name.replace(/'/g,"\\'")}')">+ Add</button></div></div></article>`).join(""):'<div class="empty">No menu items found.</div>'}
+function add(n){cart[n]=(cart[n]||0)+1;update()}
+function update(){let count=Object.values(cart).reduce((a,b)=>a+b,0),total=menuItems.reduce((s,x)=>s+(cart[x.name]||0)*x.price,0);document.getElementById("cartCount").textContent=count+" items";document.getElementById("cartTotal").textContent="Total: "+CONFIG.currency+total}
+function sendOrder(){let chosen=menuItems.filter(x=>cart[x.name]);if(!chosen.length){alert("Please add a menu item first.");return}if(CONFIG.whatsappNumber.includes("X")){alert("Restaurant owner: add the WhatsApp number in CONFIG before publishing.");return}let lines=chosen.map(x=>`${x.name} x ${cart[x.name]} = ${CONFIG.currency}${x.price*cart[x.name]}`);let total=chosen.reduce((s,x)=>s+x.price*cart[x.name],0);let msg=`Hello ${CONFIG.restaurantName}! I want to order:\n${lines.join("\n")}\nTotal: ${CONFIG.currency}${total}`;window.open("https://wa.me/"+CONFIG.whatsappNumber+"?text="+encodeURIComponent(msg),"_blank")}
+document.getElementById("search").addEventListener("input",render);render();update();
+</script></body></html>
